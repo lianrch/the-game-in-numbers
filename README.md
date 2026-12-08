@@ -11,7 +11,7 @@ APIs ──► GitHub Actions (coleta diária) ──► Cloudflare R2: bronze (
 ## Status
 
 - [x] Coleta do football-data.org (Brasileirão) para o bronze, com histórico diário e freio de custo
-- [ ] Monitor de uso do R2 + alertas no Telegram
+- [x] Monitor de uso do R2 + alertas no Telegram (70% alerta, 90% freio)
 - [ ] Projeto dbt (silver, snapshots, seeds de-para e fatos de contexto)
 - [ ] Primeiro modelo gold e ficha JSON
 - [ ] Fase 2: NFL (nflverse) + Airflow
@@ -22,6 +22,15 @@ APIs ──► GitHub Actions (coleta diária) ──► Cloudflare R2: bronze (
 - Particionado por dia: `bronze/football_data/<endpoint>/coletado_em=AAAA-MM-DD/bsa_<temporada>.parquet`.
 - **Idempotente:** rodar duas vezes no mesmo dia sobrescreve o arquivo daquele dia; dias diferentes nunca se sobrescrevem.
 - **Freio de custo:** se o objeto `_controle/FREIO` existir no bucket, a coleta para sem gravar nada (sai com código 2).
+
+## Monitor de custo
+
+`monitor/uso_r2.py` consulta a API GraphQL de analytics do Cloudflare todo dia às 06:47 (Fortaleza) e compara o uso do mês com a cota gratuita do R2:
+
+- **70%** de armazenamento, Classe A ou Classe B → alerta no Telegram;
+- **90%** → alerta + cria `_controle/FREIO` no bucket, e a coleta para de gravar até você apagar o objeto.
+
+Secrets extras: `CLOUDFLARE_API_TOKEN` (Account Analytics: Read), `TELEGRAM_BOT_TOKEN` e, opcionalmente, `TELEGRAM_CHAT_ID`.
 
 ## Rodando localmente
 

@@ -27,6 +27,8 @@ class Destino(Protocol):
 
     def existe(self, chave: str) -> bool: ...
 
+    def gravar_texto(self, chave: str, texto: str) -> None: ...
+
 
 class DestinoLocal:
     """Grava em uma pasta do computador. Usado em testes e quando não há credenciais do R2."""
@@ -42,6 +44,11 @@ class DestinoLocal:
 
     def existe(self, chave: str) -> bool:
         return (self.raiz / chave).exists()
+
+    def gravar_texto(self, chave: str, texto: str) -> None:
+        caminho = self.raiz / chave
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        caminho.write_text(texto, encoding="utf-8")
 
 
 class DestinoR2:
@@ -65,6 +72,9 @@ class DestinoR2:
         pq.write_table(tabela, buffer, compression="zstd")
         # Classe Standard (padrão): a única coberta pela cota gratuita do R2.
         self._s3.put_object(Bucket=self.bucket, Key=chave, Body=buffer.getvalue())
+
+    def gravar_texto(self, chave: str, texto: str) -> None:
+        self._s3.put_object(Bucket=self.bucket, Key=chave, Body=texto.encode("utf-8"))
 
     def existe(self, chave: str) -> bool:
         from botocore.exceptions import ClientError

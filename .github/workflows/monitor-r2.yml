@@ -1,0 +1,42 @@
+name: Monitor do R2
+
+on:
+  schedule:
+    # 09:47 UTC = 06:47 em Fortaleza: meia hora depois da coleta diária.
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+    inputs:
+      relatorio:
+        description: "Mandar o relatório no Telegram mesmo abaixo de 70%"
+        type: boolean
+        default: true
+
+jobs:
+  uso-r2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Verificar uso do R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if [ "${{ inputs.relatorio }}" = "true" ]; then
+            python -m monitor.uso_r2 --relatorio
+          else
+            python -m monitor.uso_r2
+          fi
