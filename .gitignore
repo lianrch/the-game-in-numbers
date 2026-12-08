@@ -1,0 +1,14 @@
+# Segredos: nunca vão para o repositório
+.env
+
+# Dados crus das APIs: os termos de uso não permitem redistribuir
+data/
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
