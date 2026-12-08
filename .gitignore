@@ -7,6 +7,11 @@ data/
 *.duckdb
 *.duckdb.wal
 
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
 # Python
 __pycache__/
 *.pyc

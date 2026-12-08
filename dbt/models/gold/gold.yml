@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: gold_futebol__artilharia
+    description: >
+      Artilharia por temporada pronta para vídeo: gols, pênaltis, gols sem pênalti,
+      assistências, jogos e o horário da leitura que originou cada linha.
+    columns:
+      - name: participante_id
+        data_tests: [not_null]
+      - name: gols_sem_penalti
+        description: gols - gols_penalti (a conta do Short 01, agora em SQL testado).
+        data_tests:
+          - valor_minimo: {arguments: {minimo: 0}}
+      - name: lido_em
+        data_tests: [not_null]

@@ -29,6 +29,8 @@ class Destino(Protocol):
 
     def gravar_texto(self, chave: str, texto: str) -> None: ...
 
+    def gravar_arquivo(self, chave: str, caminho: str | Path) -> None: ...
+
 
 class DestinoLocal:
     """Grava em uma pasta do computador. Usado em testes e quando não há credenciais do R2."""
@@ -49,6 +51,11 @@ class DestinoLocal:
         caminho = self.raiz / chave
         caminho.parent.mkdir(parents=True, exist_ok=True)
         caminho.write_text(texto, encoding="utf-8")
+
+    def gravar_arquivo(self, chave: str, caminho: str | Path) -> None:
+        alvo = self.raiz / chave
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_bytes(Path(caminho).read_bytes())
 
 
 class DestinoR2:
@@ -75,6 +82,9 @@ class DestinoR2:
 
     def gravar_texto(self, chave: str, texto: str) -> None:
         self._s3.put_object(Bucket=self.bucket, Key=chave, Body=texto.encode("utf-8"))
+
+    def gravar_arquivo(self, chave: str, caminho: str | Path) -> None:
+        self._s3.upload_file(str(caminho), self.bucket, chave)
 
     def existe(self, chave: str) -> bool:
         from botocore.exceptions import ClientError

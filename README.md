@@ -12,8 +12,9 @@ APIs ──► GitHub Actions (coleta diária) ──► Cloudflare R2: bronze (
 
 - [x] Coleta do football-data.org (Brasileirão) para o bronze, com histórico diário e freio de custo
 - [x] Monitor de uso do R2 + alertas no Telegram (70% alerta, 90% freio)
-- [ ] Projeto dbt (silver, snapshots, seeds de-para e fatos de contexto)
-- [ ] Primeiro modelo gold e ficha JSON
+- [x] Projeto dbt: staging, silver neutro entre esportes, histórico de leituras, de-para e testes
+- [x] Primeiro modelo gold: `gold_futebol__artilharia` (gols sem pênalti)
+- [ ] Fatos de contexto (notícias) e ficha JSON do vídeo
 - [ ] Fase 2: NFL (nflverse) + Airflow
 
 ## Camada bronze
@@ -22,6 +23,26 @@ APIs ──► GitHub Actions (coleta diária) ──► Cloudflare R2: bronze (
 - Particionado por dia: `bronze/football_data/<endpoint>/coletado_em=AAAA-MM-DD/bsa_<temporada>.parquet`.
 - **Idempotente:** rodar duas vezes no mesmo dia sobrescreve o arquivo daquele dia; dias diferentes nunca se sobrescrevem.
 - **Freio de custo:** se o objeto `_controle/FREIO` existir no bucket, a coleta para sem gravar nada (sai com código 2).
+
+## Transformação (dbt + DuckDB)
+
+Depois de cada coleta, o workflow `dbt.yml` roda o dbt duas vezes: primeiro numa **amostra** gerada por `scripts/gerar_amostra.py` (valida o SQL sem tocar no R2) e depois no **bronze real**, lendo o Parquet direto do R2. O warehouse resultante vai para `warehouse/tgin.duckdb` no bucket.
+
+| Camada | Modelos |
+|---|---|
+| staging | `stg_football_data__partidas`, `__times`, `__elencos`, `__artilharia`, `__classificacao`: JSON desaninhado, uma linha por registro por leitura |
+| silver | `competicao`, `temporada`, `participante`, `participante_fonte`, `partida`, `estatistica_partida`, `estatistica_temporada`, `estatistica_temporada_historico` |
+| gold | `gold_futebol__artilharia` |
+
+- **IDs próprios:** `fut_pedro_1997`, `fut_flamengo`, `fut_bsa_2026_r38_flamengo_x_chapecoense`. Os seeds `de_para_participantes.csv` e `de_para_times.csv` sobrescrevem o ID automático quando é preciso.
+- **Histórico:** como o bronze guarda todas as leituras, o histórico é reconstruído direto dele (`estatistica_temporada_historico`), sem estado guardado entre execuções.
+
+Localmente:
+
+```bash
+python scripts/gerar_amostra.py
+dbt build --project-dir dbt --profiles-dir dbt --target amostra
+```
 
 ## Monitor de custo
 

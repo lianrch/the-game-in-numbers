@@ -1,0 +1,23 @@
+# Rode sempre da raiz do repositório:
+#   dbt build --project-dir dbt --profiles-dir dbt --target amostra
+#   dbt build --project-dir dbt --profiles-dir dbt --target r2
+tgin:
+  target: amostra
+  outputs:
+    # Bronze de amostra (python scripts/gerar_amostra.py): sem credenciais.
+    amostra:
+      type: duckdb
+      path: data/amostra.duckdb
+      threads: 4
+
+    # Bronze real no Cloudflare R2. Usa as mesmas variáveis da coleta.
+    r2:
+      type: duckdb
+      path: data/tgin.duckdb
+      threads: 4
+      extensions: [httpfs]
+      secrets:
+        - type: r2
+          key_id: "{{ env_var('R2_ACCESS_KEY_ID', '') }}"
+          secret: "{{ env_var('R2_SECRET_ACCESS_KEY', '') }}"
+          account_id: "{{ env_var('R2_ACCOUNT_ID', '') }}"

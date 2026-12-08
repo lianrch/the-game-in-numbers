@@ -1,0 +1,29 @@
+version: 2
+
+seeds:
+  - name: esportes
+    description: Esportes cobertos pelo projeto.
+    columns:
+      - name: esporte_id
+        data_tests: [unique, not_null]
+
+  - name: competicoes
+    description: Tradução do código da competição em cada fonte para o competicao_id do projeto.
+    columns:
+      - name: competicao_id
+        data_tests: [not_null]
+      - name: esporte_id
+        data_tests:
+          - relationships: {arguments: {to: ref('esportes'), field: esporte_id}}
+
+  - name: de_para_participantes
+    description: >
+      Atletas: (fonte, id na fonte) -> participante_id. Só precisa de linha quando o ID
+      automático (esporte_nome_ano) não serve: homônimos ou o mesmo atleta em fontes diferentes.
+    config:
+      column_types: {fonte: varchar, id_na_fonte: varchar, nome_na_fonte: varchar, participante_id: varchar}
+
+  - name: de_para_times
+    description: Times, mesma regra do de_para_participantes.
+    config:
+      column_types: {fonte: varchar, id_na_fonte: varchar, nome_na_fonte: varchar, participante_id: varchar}

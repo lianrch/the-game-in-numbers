@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: participante_fonte
+    description: Tradução de cada (fonte, id na fonte) para o participante_id do projeto.
+    data_tests:
+      - dbt_utils_unique_combination: {arguments: {colunas: [fonte, tipo, id_fonte]}}
+    columns:
+      - name: participante_id
+        data_tests: [not_null]
+
+  - name: participante
+    description: Atletas e times, um por participante_id. Homônimos com mesmo ano quebram o unique.
+    columns:
+      - name: participante_id
+        data_tests: [unique, not_null]
+      - name: tipo
+        data_tests:
+          - accepted_values: {arguments: {values: [atleta, time]}}
+
+  - name: competicao
+    columns:
+      - name: competicao_id
+        data_tests: [unique, not_null]
+
+  - name: temporada
+    columns:
+      - name: temporada_id
+        data_tests: [unique, not_null]
+      - name: competicao_id
+        data_tests:
+          - relationships: {arguments: {to: ref('competicao'), field: competicao_id}}
+
+  - name: partida
+    description: Situação atual de cada partida.
+    columns:
+      - name: partida_id
+        data_tests: [unique, not_null]
+      - name: temporada_id
+        data_tests:
+          - relationships: {arguments: {to: ref('temporada'), field: temporada_id}}
+      - name: mandante_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('participante'), field: participante_id}}
+      - name: visitante_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('participante'), field: participante_id}}
+
+  - name: estatistica_partida
+    description: Fatos por partida em formato longo.
+    columns:
+      - name: valor
+        data_tests: [not_null]
+      - name: partida_id
+        data_tests:
+          - relationships: {arguments: {to: ref('partida'), field: partida_id}}
+
+  - name: estatistica_temporada_historico
+    description: Todas as leituras dos números acumulados na temporada (formato longo).
+    columns:
+      - name: participante_id
+        data_tests:
+          - relationships: {arguments: {to: ref('participante'), field: participante_id}}
+
+  - name: estatistica_temporada
+    description: Leitura mais recente de cada métrica acumulada na temporada.
+    data_tests:
+      - dbt_utils_unique_combination:
+          arguments: {colunas: [temporada_id, participante_id, metrica, fonte]}
