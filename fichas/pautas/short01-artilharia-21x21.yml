@@ -13,7 +13,7 @@ fatos:
     campo: gols
   - id: viveros_gols
     tabela: gold_futebol__artilharia
-    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_2000}
     campo: gols
   - id: pedro_gols_penalti
     tabela: gold_futebol__artilharia
@@ -21,7 +21,7 @@ fatos:
     campo: gols_penalti
   - id: viveros_gols_penalti
     tabela: gold_futebol__artilharia
-    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_2000}
     campo: gols_penalti
   - id: pedro_gols_sem_penalti
     tabela: gold_futebol__artilharia
@@ -29,7 +29,7 @@ fatos:
     campo: gols_sem_penalti
   - id: viveros_gols_sem_penalti
     tabela: gold_futebol__artilharia
-    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_2000}
     campo: gols_sem_penalti
   - id: pedro_assistencias
     tabela: gold_futebol__artilharia
@@ -37,7 +37,7 @@ fatos:
     campo: assistencias
   - id: viveros_assistencias
     tabela: gold_futebol__artilharia
-    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_2000}
     campo: assistencias
 
   # Contexto (notícias, com status calculado pelas fontes)

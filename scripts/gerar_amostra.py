@@ -35,7 +35,7 @@ TIMES = {
 ATLETAS = {
     # id: (nome, nascimento, nacionalidade, posição, time)
     1001: ("Pedro", "1997-06-20", "Brazil", "Offence", 1783),
-    1002: ("Kevin Viveros", "1998-01-17", "Colombia", "Offence", 1768),
+    1002: ("Kevin Viveros", "2000-01-17", "Colombia", "Offence", 1768),
     1003: ("Gabriel Barbosa", "1996-08-30", "Brazil", "Offence", 1765),
 }
 
