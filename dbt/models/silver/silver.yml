@@ -69,3 +69,12 @@ models:
     data_tests:
       - dbt_utils_unique_combination:
           arguments: {colunas: [temporada_id, participante_id, metrica, fonte]}
+
+  - name: fato_contexto
+    description: Status de cada fato de contexto pela regra das duas fontes independentes.
+    columns:
+      - name: fato_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values: {arguments: {values: [confirmado, a_confirmar, em_disputa]}}

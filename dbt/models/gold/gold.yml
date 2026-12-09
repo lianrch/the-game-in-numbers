@@ -14,3 +14,14 @@ models:
           - valor_minimo: {arguments: {minimo: 0}}
       - name: lido_em
         data_tests: [not_null]
+
+  - name: fatos_publicados
+    description: >
+      Cada fato que foi ao ar num vídeo, congelado a partir das fichas publicadas
+      (fichas/saida/*.json com publicado_em). É a linhagem vídeo → número → fonte → leitura.
+    columns:
+      - name: video_id
+        data_tests: [not_null]
+      - name: tipo
+        data_tests:
+          - accepted_values: {arguments: {values: [dado, contexto]}}

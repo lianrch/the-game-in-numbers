@@ -1,0 +1,51 @@
+name: Gerar ficha de vídeo
+
+on:
+  workflow_dispatch:
+    inputs:
+      pauta:
+        description: "Nome da pauta em fichas/pautas (sem .yml), ex.: short01-artilharia-21x21"
+        required: true
+
+permissions:
+  contents: write # para versionar a ficha gerada no repositório
+
+jobs:
+  ficha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PAUTA: ${{ inputs.pauta }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Validar nome da pauta
+        run: |
+          [[ "$PAUTA" =~ ^[a-z0-9-]+$ ]] || { echo "Nome de pauta inválido: $PAUTA"; exit 1; }
+          test -f "fichas/pautas/$PAUTA.yml" || { echo "Pauta não encontrada: fichas/pautas/$PAUTA.yml"; exit 1; }
+
+      - name: Baixar warehouse do R2
+        run: python scripts/baixar_warehouse.py data/tgin.duckdb
+
+      - name: Gerar ficha
+        run: python -m fichas.exportar "fichas/pautas/$PAUTA.yml" --warehouse data/tgin.duckdb
+
+      - name: Versionar ficha
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "fichas/saida/$PAUTA.json"
+          git diff --cached --quiet && { echo "Ficha sem mudanças."; exit 0; }
+          git commit -m "Ficha: $PAUTA"
+          git push

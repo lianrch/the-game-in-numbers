@@ -1,0 +1,49 @@
+# Short 01 refeito a partir do warehouse.
+# O short original foi publicado em 02/12/2026 com dados lidos em 01/12; o bronze começa
+# em 08/12, então esta ficha usa a leitura mais recente e não é congelada (publicado_em vazio).
+video_id: short01-artilharia-21x21
+titulo: "21 × 21: um gol decide a artilharia do Brasileirão"
+publicado_em:
+
+fatos:
+  # Dados (warehouse)
+  - id: pedro_gols
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_pedro_1997}
+    campo: gols
+  - id: viveros_gols
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    campo: gols
+  - id: pedro_gols_penalti
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_pedro_1997}
+    campo: gols_penalti
+  - id: viveros_gols_penalti
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    campo: gols_penalti
+  - id: pedro_gols_sem_penalti
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_pedro_1997}
+    campo: gols_sem_penalti
+  - id: viveros_gols_sem_penalti
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    campo: gols_sem_penalti
+  - id: pedro_assistencias
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_pedro_1997}
+    campo: assistencias
+  - id: viveros_assistencias
+    tabela: gold_futebol__artilharia
+    filtro: {temporada_id: fut_bsa_2026, participante_id: fut_kevin_viveros_1998}
+    campo: assistencias
+
+  # Contexto (notícias, com status calculado pelas fontes)
+  - id: pedro_nunca_artilheiro
+    contexto: pedro_nunca_artilheiro_brasileirao
+    uso: certeza
+  - id: viveros_fora
+    contexto: viveros_fora_da_ultima_rodada
+    uso: ressalva

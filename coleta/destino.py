@@ -31,6 +31,8 @@ class Destino(Protocol):
 
     def gravar_arquivo(self, chave: str, caminho: str | Path) -> None: ...
 
+    def baixar_arquivo(self, chave: str, caminho: str | Path) -> None: ...
+
 
 class DestinoLocal:
     """Grava em uma pasta do computador. Usado em testes e quando não há credenciais do R2."""
@@ -56,6 +58,10 @@ class DestinoLocal:
         alvo = self.raiz / chave
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_bytes(Path(caminho).read_bytes())
+
+    def baixar_arquivo(self, chave: str, caminho: str | Path) -> None:
+        Path(caminho).parent.mkdir(parents=True, exist_ok=True)
+        Path(caminho).write_bytes((self.raiz / chave).read_bytes())
 
 
 class DestinoR2:
@@ -85,6 +91,10 @@ class DestinoR2:
 
     def gravar_arquivo(self, chave: str, caminho: str | Path) -> None:
         self._s3.upload_file(str(caminho), self.bucket, chave)
+
+    def baixar_arquivo(self, chave: str, caminho: str | Path) -> None:
+        Path(caminho).parent.mkdir(parents=True, exist_ok=True)
+        self._s3.download_file(self.bucket, chave, str(caminho))
 
     def existe(self, chave: str) -> bool:
         from botocore.exceptions import ClientError

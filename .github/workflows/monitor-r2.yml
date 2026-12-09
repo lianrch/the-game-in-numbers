@@ -2,8 +2,8 @@ name: Monitor do R2
 
 on:
   schedule:
-    # 09:47 UTC = 06:47 em Fortaleza: meia hora depois da coleta diária.
-    - cron: "47 9 * * *"
+    # 09:41 UTC = 06:41 em Fortaleza: meia hora depois da coleta diária.
+    - cron: "41 9 * * *"
   workflow_dispatch:
     inputs:
       relatorio:

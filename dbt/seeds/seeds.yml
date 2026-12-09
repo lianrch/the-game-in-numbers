@@ -27,3 +27,21 @@ seeds:
     description: Times, mesma regra do de_para_participantes.
     config:
       column_types: {fonte: varchar, id_na_fonte: varchar, nome_na_fonte: varchar, participante_id: varchar}
+
+  - name: fatos_contexto
+    description: >
+      Fatos que não vêm de API (notícias, recordes, contexto), uma linha por fonte.
+      O status de cada fato é calculado em silver.fato_contexto (decisão 9).
+    config:
+      column_types: {fato_id: varchar, afirmacao: varchar, fonte_nome: varchar,
+                     fonte_url: varchar, lido_em: date, sentido: varchar}
+    columns:
+      - name: fato_id
+        data_tests: [not_null]
+      - name: fonte_nome
+        data_tests: [not_null]
+      - name: lido_em
+        data_tests: [not_null]
+      - name: sentido
+        data_tests:
+          - accepted_values: {arguments: {values: [confirma, contradiz]}}

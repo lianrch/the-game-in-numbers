@@ -2,8 +2,8 @@ name: Coleta diária
 
 on:
   schedule:
-    # 09:17 UTC = 06:17 em Fortaleza: depois dos jogos da noite anterior.
-    - cron: "17 9 * * *"
+    # 09:11 UTC = 06:11 em Fortaleza: depois dos jogos da noite anterior.
+    - cron: "11 9 * * *"
   workflow_dispatch: # permite rodar na mão pela aba Actions
 
 jobs:
