@@ -79,3 +79,21 @@ def test_relatorio_legivel():
     assert texto.startswith("✅")
     assert "601,00 KB de 10,00 GB (0,0%)" in texto
     assert "8 de 1.000.000" in texto
+
+
+def test_atraso_alerta_depois_de_26h(tmp_path):
+    import os
+    from datetime import timedelta
+    from monitor.uso_r2 import verificar_atraso
+
+    destino = DestinoLocal(tmp_path)
+    assert "vazio" in verificar_atraso(destino, AGORA)
+
+    arquivo = tmp_path / "bronze" / "football_data" / "x.parquet"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_bytes(b"x")
+    for horas, esperado in ((10, None), (30, "atrasada")):
+        momento = (AGORA - timedelta(hours=horas)).timestamp()
+        os.utime(arquivo, (momento, momento))
+        resultado = verificar_atraso(destino, AGORA)
+        assert resultado is None if esperado is None else esperado in resultado

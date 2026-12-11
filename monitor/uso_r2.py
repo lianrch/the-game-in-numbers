@@ -3,6 +3,7 @@
 - Lê armazenamento e operações do mês pela API GraphQL de analytics do Cloudflare.
 - 70% de qualquer cota: alerta no Telegram.
 - 90%: alerta urgente + cria `_controle/FREIO` no bucket, e a coleta para de gravar.
+- Bronze há mais de 26 h sem arquivo novo: alerta de coleta atrasada.
   O freio só sai quando você apaga o objeto manualmente.
 
 Uso:
@@ -37,6 +38,9 @@ NOMES = {
     "classe_b": "Operações Classe B (leituras)",
 }
 LIMITE_ALERTA = 0.70
+# Coleta diária: mais de 26 h sem arquivo novo no bronze = coleta atrasada ou parada.
+PREFIXO_BRONZE = "bronze/"
+ATRASO_MAXIMO_H = 26
 LIMITE_FREIO = 0.90
 
 # https://developers.cloudflare.com/r2/pricing/
@@ -209,6 +213,19 @@ def enviar_telegram(token: str, chat_id: str, texto: str, post=requests.post) ->
         raise RuntimeError(f"Telegram respondeu HTTP {resposta.status_code}")
 
 
+def verificar_atraso(destino: Destino, agora: datetime) -> str | None:
+    """Mensagem de alerta se o bronze está há mais de ATRASO_MAXIMO_H sem coleta nova."""
+    ultima = destino.ultima_modificacao(PREFIXO_BRONZE)
+    if ultima is None:
+        return "⏰ Bronze vazio: nenhuma coleta encontrada no bucket."
+    horas = (agora - ultima).total_seconds() / 3600
+    if horas <= ATRASO_MAXIMO_H:
+        return None
+    local = ultima.astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m %H:%M")
+    return (f"⏰ Coleta atrasada: o último arquivo do bronze é de {local} (Fortaleza), "
+            f"há {horas:.0f} h. Confira a aba Actions e rode a Coleta diária na mão.")
+
+
 def avaliar(uso: Uso, destino: Destino) -> tuple[str, bool]:
     """Liga o freio se preciso. Devolve (pior nível, freio ligado?)."""
     pior = nivel(max(uso.fracoes().values()))
@@ -242,18 +259,25 @@ def main(argv: list[str] | None = None) -> int:
     agora = datetime.now(timezone.utc)
     uso = consultar_uso(os.environ["CLOUDFLARE_API_TOKEN"], os.environ["R2_ACCOUNT_ID"],
                         os.environ["R2_BUCKET"], agora)
-    pior, ligado = avaliar(uso, destino_do_ambiente())
+    destino = destino_do_ambiente()
+    pior, ligado = avaliar(uso, destino)
+    atraso = verificar_atraso(destino, agora)
     relatorio = formatar_relatorio(uso, ligado)
+    if atraso:
+        relatorio = f"{atraso}\n\n{relatorio}"
+        log.warning(atraso)
     log.info("uso: %s", {k: f"{v:.2%}" for k, v in uso.fracoes().items()})
 
-    if pior != "ok" or ligado or args.relatorio:
+    if pior != "ok" or ligado or atraso or args.relatorio:
         token_bot = os.environ["TELEGRAM_BOT_TOKEN"]
         chat_id = os.getenv("TELEGRAM_CHAT_ID") or descobrir_chat_id(token_bot)
         enviar_telegram(token_bot, chat_id, relatorio)
         log.info("mensagem enviada no Telegram")
 
-    # Freio ligado faz o job falhar: o GitHub manda e-mail como segundo aviso.
-    return 3 if ligado else 0
+    # Freio ou atraso fazem o job falhar: o GitHub manda e-mail como segundo aviso.
+    if ligado:
+        return 3
+    return 4 if atraso else 0
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Protocol
 
@@ -32,6 +33,8 @@ class Destino(Protocol):
     def gravar_arquivo(self, chave: str, caminho: str | Path) -> None: ...
 
     def baixar_arquivo(self, chave: str, caminho: str | Path) -> None: ...
+
+    def ultima_modificacao(self, prefixo: str) -> datetime | None: ...
 
 
 class DestinoLocal:
@@ -62,6 +65,13 @@ class DestinoLocal:
     def baixar_arquivo(self, chave: str, caminho: str | Path) -> None:
         Path(caminho).parent.mkdir(parents=True, exist_ok=True)
         Path(caminho).write_bytes((self.raiz / chave).read_bytes())
+
+    def ultima_modificacao(self, prefixo: str) -> datetime | None:
+        arquivos = [p for p in (self.raiz / prefixo).rglob("*") if p.is_file()] \
+            if (self.raiz / prefixo).exists() else []
+        if not arquivos:
+            return None
+        return datetime.fromtimestamp(max(p.stat().st_mtime for p in arquivos), tz=timezone.utc)
 
 
 class DestinoR2:
@@ -95,6 +105,15 @@ class DestinoR2:
     def baixar_arquivo(self, chave: str, caminho: str | Path) -> None:
         Path(caminho).parent.mkdir(parents=True, exist_ok=True)
         self._s3.download_file(self.bucket, chave, str(caminho))
+
+    def ultima_modificacao(self, prefixo: str) -> datetime | None:
+        mais_recente = None
+        paginas = self._s3.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefixo)
+        for pagina in paginas:
+            for objeto in pagina.get("Contents", []):
+                if mais_recente is None or objeto["LastModified"] > mais_recente:
+                    mais_recente = objeto["LastModified"]
+        return mais_recente
 
     def existe(self, chave: str) -> bool:
         from botocore.exceptions import ClientError

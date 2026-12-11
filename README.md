@@ -60,8 +60,13 @@ dbt build --project-dir dbt --profiles-dir dbt --target amostra
 
 - **70%** de armazenamento, Classe A ou Classe B → alerta no Telegram;
 - **90%** → alerta + cria `_controle/FREIO` no bucket, e a coleta para de gravar até você apagar o objeto.
+- **Bronze há mais de 26 h sem arquivo novo** → alerta de coleta atrasada.
 
 Secrets extras: `CLOUDFLARE_API_TOKEN` (Account Analytics: Read), `TELEGRAM_BOT_TOKEN` e, opcionalmente, `TELEGRAM_CHAT_ID`.
+
+## Agendamento
+
+O agendamento nativo do GitHub Actions é "melhor esforço" (em 09–10/12/2026 não disparou ou atrasou 17 h). Os horários são garantidos por um **Cloudflare Worker com Cron Triggers** (`infra/cloudflare-cron/worker.js`), que chama a API do GitHub às 06:11 (coleta) e 06:41 (monitor). O dbt dispara sozinho ao fim da coleta. O agendamento do GitHub continua como reserva: a coleta é idempotente.
 
 ## Rodando localmente
 

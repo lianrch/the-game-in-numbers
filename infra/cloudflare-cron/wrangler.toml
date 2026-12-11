@@ -1,0 +1,10 @@
+# Para publicar pela linha de comando (opcional; também dá para colar o worker.js no painel):
+#   npx wrangler deploy --config infra/cloudflare-cron/wrangler.toml
+#   npx wrangler secret put GITHUB_TOKEN --config infra/cloudflare-cron/wrangler.toml
+name = "tgin-cron"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["11 9 * * *", "41 9 * * *"]
